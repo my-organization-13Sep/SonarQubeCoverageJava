@@ -1,0 +1,23 @@
+name: Scan Java code using sonarqube
+on: push
+jobs:
+    sonar-review:
+        runs-on: ubuntu-latest
+        steps:
+         - name: Install java on runner
+           uses: actions/setup-java@v6
+           with:
+            java-version: 17
+            distribution: temurin 
+         - name: Checkout the Code
+           uses: actions/checkout@v7
+         - name: Build the code
+           run: mvn package
+         - name: Review code using Sonar
+           uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16
+           env:
+            SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+           with:
+            args: >
+             -Dsonar.organization=sonar-demo-org-dec-226
+             -Dsonar.projectKey=sonar-demo-org-dec-226_sonar-actions-project-dec2026
