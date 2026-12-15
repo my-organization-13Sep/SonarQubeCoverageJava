@@ -1,7 +1,59 @@
-name: Scan Java code using sonarqube
-on: push
+name: Multiple jobs workflow
+on: 
+ workflow_dispatch:  # this will allow us to run the workflow manually from the github repo
+    inputs:
+      build-java-job:
+        description: 'Run the JAVA job'  # this is the description of the input parameter
+        required: true  # this will make the input parameter mandatory
+        type: boolean  # this will make the input parameter a boolean value
+      test-python-job:
+        description: 'Run the python job'  # this is the description of the input parameter
+        required: true  # this will make the input parameter mandatory
+        type: boolean  # this will make the input parameter a boolean value
+      sonar-scan-job:
+        description: 'Run the sonar job'  # this is the description of the input parameter
+        required: true  # this will make the input parameter mandatory
+        type: boolean  # this will make the input parameter a boolean value
 jobs:
-    sonar-review:
+    build-java:
+       if: ${{ inputs.build-java-job}}
+       runs-on: ubuntu-latest
+       steps:
+        - name: Install java and maven on the runner
+          uses: actions/setup-java@v6
+          with:
+            java-version: 17
+            distribution: temurin 
+        - name: Check Java version
+          run: java -version
+        - name: Clone the repo on the runner- checkout code
+          uses: actions/checkout@v7 
+        - name: Compile the java code
+          run: mvn compile
+        - name: Run unit tests
+          run: mvn test
+    test-python:
+        if: ${{ inputs.test-python-job}}
+        runs-on: ubuntu-latest
+        steps:
+        - name: install python version
+          uses: actions/setup-python@v7
+          with:
+            python-version: ${{ env.PYTH_VERSION }}
+        - name: Checkout the code 
+          uses: actions/checkout@v7
+        - name: Install dependencies
+          run: |
+           pip install --upgrade pip
+           pip install -r requirements.txt
+        - name: Set pythonPath
+          run: echo "PYTHONPATH"=$GITHUB_WORKSPACE >> $GITHUB_ENV
+        - name: Review the code using sonarqube
+          run:  flake8 app.py tests/
+        - name: Code Test 
+          run: pytest tests --cov=app --cov-report=xml
+    sonar-scan:
+        if: ${{ inputs.sonar-scan-job}}
         runs-on: ubuntu-latest
         steps:
          - name: Install java on runner
