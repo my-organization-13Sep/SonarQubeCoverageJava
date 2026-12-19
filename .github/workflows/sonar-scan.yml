@@ -21,9 +21,9 @@ jobs:
             - name: Perform the sonarscan
               uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
               env:
-               SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+                SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
               with:
                args: >
-                -Dsonar.organization=sonar-demo-org-dec-226
-                -Dsonar.projectKey=sonar-demo-org-dec-226_sonar-project-actions-dec19
+                  -Dsonar.organization=sonar-demo-org-dec-226
+                  -Dsonar.projectKey=sonar-demo-org-dec-226_newproject-name
 
