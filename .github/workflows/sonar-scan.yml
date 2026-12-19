@@ -1,0 +1,29 @@
+name: Build and Review the Java code using sonarQube
+on: push
+env:
+    runner-os: ubuntu-latest
+jobs:
+    sonar-job:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Install java and Maven on the runner
+              uses: actions/setup-java@v6
+              with:
+                distribution: ${{ env.var-dist }}
+                java-version: ${{ env.var-java-version }}
+              env:
+                var-dist: temurin
+                var-java-version: 17
+            - name: Copy code on the runner-Clone
+              uses: actions/checkout@v7
+            - name: build the code
+              run: mvn package
+            - name: Perform the sonarscan
+              uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+              env:
+               SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+              with:
+               args: >
+                -Dsonar.organization=sonar-demo-org-dec-226
+                -Dsonar.projectKey=sonar-demo-org-dec-226_sonar-project-actions-dec19
+
