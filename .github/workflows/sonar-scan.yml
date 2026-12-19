@@ -1,4 +1,4 @@
-name: Build and Review the Java code using sonarQube
+name: Build and Review the Java code using sonarQube-commit
 on: push
 env:
     runner-os: ubuntu-latest
